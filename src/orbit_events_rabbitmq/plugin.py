@@ -59,7 +59,7 @@ class RabbitMQTransportPlugin(Plugin):
     async def _check_connection(self, _: Mapping[str, object]) -> ControlResult:
         """Establish the AMQP connection and retain it for plugin-owned shutdown."""
         await self.transport.check_connection()
-        return ControlResult("RabbitMQ connection is established.")
+        return ControlResult(summary="RabbitMQ connection is established.")
 
 
 __all__ = ["RABBITMQ_EVENT_TRANSPORT_KEY", "RabbitMQTransportPlugin"]
