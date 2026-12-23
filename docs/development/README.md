@@ -26,3 +26,31 @@ The current local quality matrix passes on CPython 3.11, 3.12, 3.13, and 3.14: a
 lint and format checks, strict mypy, and wheel/sdist builds pass on each interpreter. The suite uses
 fake RabbitMQ clients; it does not verify broker topology, TLS credentials, publisher confirms on a
 live broker, or hosted CI.
+
+## Release readiness
+
+Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
+and release notes. Build and inspect the wheel and source distribution, confirming the transport,
+plugin entry points, dependency metadata, license, and typing marker are included. Verify clean
+installation against supported Orbit Core, Orbit Events, and `aio-pika` versions, and ensure the
+declared CPython 3.11–3.14 range matches hosted CI.
+
+Review delivery changes against the README and operations guide. Check that publishing remains
+persistent, mandatory, routed through publisher confirms, and that consumer acknowledgements remain
+manual and follow successful handler completion. Verify retry count and delay are bounded, and
+confirm exhausted messages are rejected without requeue. Explain the configured dead-letter
+exchange behavior, including that RabbitMQ discards rejected messages when no dead-letter exchange
+is configured. Do not imply that confirms plus manual acknowledgements provide exactly-once
+processing: connection loss can make outcomes ambiguous and lead to duplicates, so handler
+idempotency remains an application concern.
+
+For changes to topology, verify durable exchange and queue declarations, routing keys, competing
+consumer behavior within a queue, and duplicate-handler rejection. Keep DLX/queue provisioning,
+permissions, backups, TLS, monitoring, retention, and deployment health as operator responsibilities;
+the adapter does not provision dead-letter queues or an outbox.
+
+Separate fake-client and hosted CI evidence from live RabbitMQ validation. Any provider-backed
+release check should record the RabbitMQ version, vhost and topology, TLS/auth setup, publisher
+confirm behavior, retry/rejection scenarios, dead-letter configuration, and failure cases during
+connection loss. Fake clients do not establish broker behavior; identify live scenarios that were
+not exercised in release notes.
