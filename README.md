@@ -5,7 +5,8 @@ contract. It is installed independently; Core and its in-process event bus do no
 client dependency.
 
 ```bash
-python -m pip install orbit-core orbit-events orbit-events-rabbitmq
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-rabbitmq
 ```
 
 ## Configure and publish
