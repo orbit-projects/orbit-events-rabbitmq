@@ -31,9 +31,10 @@ live broker, or hosted CI.
 
 Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
 and release notes. Build and inspect the wheel and source distribution, confirming the transport,
-plugin entry points, dependency metadata, license, and typing marker are included. Verify clean
-installation against supported Orbit Core, Orbit Events, and `aio-pika` versions, and ensure the
-declared CPython 3.11–3.14 range matches hosted CI.
+plugin entry points, dependency metadata, license, and typing marker are included. CI installs each
+built archive into a separate temporary target without resolving dependencies and verifies the
+import comes from that target. Verify clean installation against supported Orbit Core, Orbit Events,
+and `aio-pika` versions, and ensure the declared CPython 3.11–3.14 range matches hosted CI.
 
 Review delivery changes against the README and operations guide. Check that publishing remains
 persistent, mandatory, routed through publisher confirms, and that consumer acknowledgements remain
