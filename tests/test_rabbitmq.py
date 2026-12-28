@@ -49,9 +49,12 @@ class FakeMessage:
         self.options = options
         self.acked = False
         self.rejected: bool | None = None
+        self.ack_error: Exception | None = None
 
     async def ack(self) -> object:
         """Record explicit successful processing acknowledgement."""
+        if self.ack_error is not None:
+            raise self.ack_error
         self.acked = True
         return object()
 
@@ -286,6 +289,35 @@ async def test_handler_failure_retries_then_rejects_for_dead_letter_routing() ->
     assert attempts == 3
     assert message.acked is False
     assert message.rejected is False
+    assert transport.failed_subscriptions == (token,)
+    await transport.close()
+
+
+@pytest.mark.asyncio
+async def test_acknowledgement_failure_does_not_repeat_or_reject_completed_event() -> None:
+    """An ambiguous broker ack leaves delivery to broker redelivery after one handler call."""
+    connection, connect, make_message = factories()
+    transport = RabbitMQEventTransport(
+        make_config(max_handler_retries=3, retry_backoff_seconds=0.001),
+        connection_factory=connect,
+        message_factory=make_message,
+    )
+    handler_calls = 0
+
+    async def handler(_event: Event[Any]) -> None:
+        nonlocal handler_calls
+        handler_calls += 1
+
+    token = await transport.subscribe("orders.created", handler)
+    message = FakeMessage(Event(name="orders.created", payload={}).model_dump_json().encode())
+    message.ack_error = RuntimeError("broker connection lost")
+    assert connection.queue.callback is not None
+
+    await connection.queue.callback(message)
+
+    assert handler_calls == 1
+    assert not message.acked
+    assert message.rejected is None
     assert transport.failed_subscriptions == (token,)
     await transport.close()
 

@@ -50,7 +50,10 @@ discards rejected messages. Inspect `failed_subscriptions` and operational logs 
 
 Publisher confirms and manual acknowledgements do not create exactly-once processing: publish or
 handler outcomes can be ambiguous during connection loss, so handlers should be idempotent. The
-package does not create dead-letter queues, outboxes, schemas, exchanges beyond its configured topic
+adapter retries handler failures only. If acknowledgement fails after a handler returns, it leaves
+the delivery unsettled and relies on RabbitMQ redelivery instead of calling the handler again in
+the same delivery callback. The package does not create dead-letter queues, outboxes, schemas,
+exchanges beyond its configured topic
 exchange, or broker infrastructure. Broker permissions, backups, TLS, monitoring, retention, and
 deployment health remain operator responsibilities. Tests use fake clients; they do not claim a live
 RabbitMQ broker was tested.

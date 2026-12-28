@@ -334,8 +334,6 @@ class RabbitMQEventTransport(EventTransport):
         for attempt in range(self.config.max_handler_retries + 1):
             try:
                 await handler(event)
-                await message.ack()
-                return
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -346,6 +344,18 @@ class RabbitMQEventTransport(EventTransport):
                 _LOG.error("RabbitMQ handler rejected after retries (%s)", type(exc).__name__)
                 with suppress(Exception):
                     await message.reject(requeue=False)
+                return
+            break
+
+        try:
+            await message.ack()
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            # The handler may have completed and the broker may have received the ack.
+            # Leave disposition to the broker instead of repeating or rejecting the event.
+            self._failed.add(token)
+            _LOG.error("RabbitMQ acknowledgement failed (%s)", type(exc).__name__)
 
     async def unsubscribe(self, token: object) -> None:
         """Cancel a queue consumer and close its channel, rejecting unknown tokens."""
