@@ -6,9 +6,7 @@
 contract. It is installed independently; Core and its in-process event bus do not acquire an AMQP
 client dependency.
 
-```bash
-python -m pip install orbit-core orbit-events-rabbitmq
-```
+Install this adapter together with Orbit Core from the package sources configured for your application.
 
 ## Declared dependencies
 
@@ -23,12 +21,8 @@ Declared dependencies do not mean that optional providers or services are bundle
 
 ## Implementation layout
 
-Representative implementation files in this checkout:
+Representative implementation files:
 
-- `.tox/wheel-install/orbit_events_rabbitmq/__init__.py`
-- `.tox/wheel-install/orbit_events_rabbitmq/config.py`
-- `.tox/wheel-install/orbit_events_rabbitmq/plugin.py`
-- `.tox/wheel-install/orbit_events_rabbitmq/transport.py`
 - `src/orbit_events_rabbitmq/__init__.py`
 - `src/orbit_events_rabbitmq/config.py`
 - `src/orbit_events_rabbitmq/plugin.py`
