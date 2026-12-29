@@ -27,6 +27,12 @@ It does not establish broker topology, TLS credentials, publisher confirms on a 
 hosted CI status. Use hosted workflow results for CI status and record broker versions and topology
 for provider-backed checks.
 
+The opt-in live integration at `tests/integration/test_rabbitmq_live.py` uses the real `aio-pika`
+transport. It requires `ORBIT_RABBITMQ_URL` pointing to an isolated, disposable RabbitMQ vhost.
+Run it explicitly with `pytest -m live tests/integration/test_rabbitmq_live.py`; without the URL
+it is skipped. The check creates a uniquely named durable exchange and queue. Delete the disposable
+vhost after the check to remove those resources. Never point it at a shared or production vhost.
+
 ## Release readiness
 
 Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
