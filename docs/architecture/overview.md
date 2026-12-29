@@ -6,7 +6,7 @@
 contract. It is installed independently; Core and its in-process event bus do not acquire an AMQP
 client dependency.
 
-Install this adapter together with Orbit Core from the package sources configured for your application.
+Install this adapter with Orbit Core from the package sources configured for your application.
 
 ## Declared dependencies
 
@@ -18,15 +18,6 @@ The following dependency declarations come from the checked-in manifests. Option
 - Optional `dev` group: `pytest>=8,<10`, `pytest-asyncio>=0.24,<2`, `ruff>=0.8,<1`, `mypy>=1.13,<2`.
 
 Declared dependencies do not mean that optional providers or services are bundled with this package.
-
-## Implementation layout
-
-Representative implementation files:
-
-- `src/orbit_events_rabbitmq/__init__.py`
-- `src/orbit_events_rabbitmq/config.py`
-- `src/orbit_events_rabbitmq/plugin.py`
-- `src/orbit_events_rabbitmq/transport.py`
 
 ## Public contract and scope
 
@@ -47,8 +38,9 @@ the delivery unsettled and relies on RabbitMQ redelivery instead of calling the 
 the same delivery callback. The package does not create dead-letter queues, outboxes, schemas,
 exchanges beyond its configured topic
 exchange, or broker infrastructure. Broker permissions, backups, TLS, monitoring, retention, and
-deployment health remain operator responsibilities. Tests use fake clients; they do not claim a live
-RabbitMQ broker was tested.
+deployment health remain operator responsibilities. Unit tests use deterministic client doubles;
+the separately opted-in live test exercises publication and consumption against a disposable
+RabbitMQ virtual host. It does not establish production failover or deployment behavior.
 
 ## Boundary rules
 
