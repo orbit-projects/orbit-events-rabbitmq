@@ -55,8 +55,9 @@ the delivery unsettled and relies on RabbitMQ redelivery instead of calling the 
 the same delivery callback. The package does not create dead-letter queues, outboxes, schemas,
 exchanges beyond its configured topic
 exchange, or broker infrastructure. Broker permissions, backups, TLS, monitoring, retention, and
-deployment health remain operator responsibilities. Tests use fake clients; they do not claim a live
-RabbitMQ broker was tested.
+deployment health remain operator responsibilities. The deterministic unit tests use fake clients. An
+opt-in live integration check against a disposable RabbitMQ vhost is documented in the [development
+guide](docs/development/README.md); it is not part of the default test suite.
 
 ## Documentation
 
