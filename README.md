@@ -4,10 +4,7 @@
 contract. It is installed independently; Core and its in-process event bus do not acquire an AMQP
 client dependency.
 
-```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-rabbitmq
-```
+Install this package together with Orbit Core and Orbit Events from the package sources configured for your application.
 
 ## Configure and publish
 
