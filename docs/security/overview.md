@@ -1,17 +1,13 @@
-# Orbit Events RabbitMQ: security
+# Security
 
-## Package-specific security guidance
+Use AMQPS for remote broker connections and keep the connection URL in protected configuration or a
+secret manager. `RabbitMQConfig` stores the URL as a secret string and omits it from its
+representation. The transport does not include broker exception text or message contents in public
+transport errors.
 
-The README does not define separate package-specific security guarantees. Follow the implemented API and provider documentation; do not infer security properties that are not documented and tested.
+Grant the service identity only the exchange and queue permissions it needs. If dead-lettering is
+enabled, restrict access to the dead-letter exchange and queues; rejected payloads may contain
+sensitive application data. Configure retention and monitoring for those queues.
 
-## Credentials and sensitive data
-
-Use least-privilege credentials and a secret manager for provider secrets. Do not commit secrets, tokens, private keys, personal data, request bodies, raw provider errors, or opaque cursors. Enable TLS certificate verification for remote services unless package documentation gives a narrowly scoped local-development exception.
-
-## Vulnerability disclosure
-
-Follow the repository [security policy](../../SECURITY.md). Do not post vulnerability details in public issues. The policy describes private reporting alternatives without claiming that a hosting-platform setting is enabled.
-
-## Limits
-
-This page records source and package documentation, not an independent security audit. Validate the package, its provider SDKs, and its deployment configuration before production use.
+Follow the repository [security policy](../../SECURITY.md) to report vulnerabilities. This guide
+describes adapter behavior and is not an independent security audit.

@@ -1,47 +1,17 @@
-# Orbit Events RabbitMQ: architecture and boundaries
+# Architecture and delivery
 
-## Responsibility
+`orbit-events-rabbitmq` implements Orbit Core's event transport over RabbitMQ's topic exchange. It is
+an optional adapter; Core does not depend on the AMQP client. The adapter declares the configured
+durable exchange and one durable queue per event subscription. Replicas using the same queue share
+deliveries.
 
-`orbit-events-rabbitmq` is an optional RabbitMQ transport for Orbit Core's typed `EventTransport`
-contract. It is installed independently; Core and its in-process event bus do not acquire an AMQP
-client dependency.
+Messages use persistent CloudEvents 1.0 structured JSON. Publishing uses mandatory routing and
+publisher confirms. Consumers use manual acknowledgements: a successful handler is acknowledged,
+while a failed handler is retried locally up to the configured limit and then rejected without
+requeue. An operator-configured dead-letter exchange can retain rejected messages; without one,
+RabbitMQ discards them.
 
-Install this adapter with Orbit Core from the package sources configured for your application.
-
-## Declared dependencies
-
-The following dependency declarations come from the checked-in manifests. Optional groups and development dependencies are called out separately.
-
-### `pyproject.toml`
-- `aio-pika>=9,<10`
-- `orbit-core>=0.1.0a1,<0.2`
-- Optional `dev` group: `pytest>=8,<10`, `pytest-asyncio>=0.24,<2`, `ruff>=0.8,<1`, `mypy>=1.13,<2`.
-
-Declared dependencies do not mean that optional providers or services are bundled with this package.
-
-## Public contract and scope
-
-## Delivery behavior and limits
-
-Events route to a durable topic exchange using the Core event name as routing key. Each subscription
-declares one durable queue named `<queue_prefix>.<event_name>`, so subscriber replicas compete within
-that queue. Duplicate handlers for one event name on the same transport instance are rejected.
-Consumers use manual acknowledgements and ack only after handler success. A handler is retried a
-bounded number of times with a bounded delay; after exhaustion, the message is rejected without
-requeue. Configure a dead-letter exchange if failed messages must be retained; without one, RabbitMQ
-discards rejected messages. Inspect `failed_subscriptions` and operational logs for failures.
-
-Publisher confirms and manual acknowledgements do not create exactly-once processing: publish or
-handler outcomes can be ambiguous during connection loss, so handlers should be idempotent. The
-adapter retries handler failures only. If acknowledgement fails after a handler returns, it leaves
-the delivery unsettled and relies on RabbitMQ redelivery instead of calling the handler again in
-the same delivery callback. The package does not create dead-letter queues, outboxes, schemas,
-exchanges beyond its configured topic
-exchange, or broker infrastructure. Broker permissions, backups, TLS, monitoring, retention, and
-deployment health remain operator responsibilities. Unit tests use deterministic client doubles;
-the separately opted-in live test exercises publication and consumption against a disposable
-RabbitMQ virtual host. It does not establish production failover or deployment behavior.
-
-## Boundary rules
-
-Keep provider SDKs, credentials, transports, and provider-specific error translation in provider adapters. Keep reusable capability contracts in the matching capability package and lifecycle orchestration in Core. Apply the relevant layer for this repository and preserve the dependency direction shown above.
+Delivery is at least once. Connection loss can make publish or acknowledgement results ambiguous,
+so handler effects may be repeated. If acknowledgement fails after the handler returns, the callback
+leaves the delivery unsettled and relies on broker redelivery instead of invoking the handler again
+in that callback. The adapter does not provide an outbox, schema registry, or exactly-once processing.
